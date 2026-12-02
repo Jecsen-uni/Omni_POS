@@ -1,0 +1,35 @@
+name: omni-pos-production
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: omni
+      POSTGRES_DB: omni
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in deploy/.env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "omni", "-d", "omni"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  app:
+    image: ${APP_IMAGE:?Set APP_IMAGE to an image digest}
+    init: true
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://omni:${POSTGRES_PASSWORD}@db:5432/omni
+      COOKIE_SECURE: "true"
+    ports:
+      - "127.0.0.1:${POS_PORT:-3000}:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"]
+      interval: 2s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  postgres-data:

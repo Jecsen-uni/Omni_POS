@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F8FAFC">
+  <title>Omni POS</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <main id="app" aria-busy="true"><p class="loading">Loading Omni POS…</p></main>
+  <dialog id="receipt-dialog" aria-labelledby="receipt-title">
+    <div class="dialog-heading">
+      <h2 id="receipt-title">Receipt</h2>
+      <form method="dialog"><button type="submit">Close</button></form>
+    </div>
+    <div id="receipt-content"></div>
+  </dialog>
+</body>
+</html>
